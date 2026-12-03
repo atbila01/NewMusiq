@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes, useNavigate } from "react-route
 import { Show } from "@experience/lib/auth"
 import ClerkAuthProvider from "@experience/components/auth/ClerkAuthProvider"
 import { SignInPage, SignUpPage } from "@experience/components/AuthPages"
+const MessagesScreen = lazy(() => import("@experience/components/screens/MessagesScreen"))
 const ProfileSetup = lazy(() => import("@experience/components/ProfileSetup"))
 import Subscribe from "@experience/components/Subscribe"
 import { PaymentCancel, PaymentSuccess } from "@experience/components/PaymentResult"
@@ -67,7 +68,7 @@ function Home() {
   return <PlayerScreen />
 }
 
-const SCREENS = [["artists/:artistId", ArtistScreen], ["artist-access", ArtistAccessScreen], ["search", SearchScreen], ["profile", ProfileScreen], ["studio", StudioScreen], ["studio/upload", UploadScreen],
+const SCREENS = [["messages", MessagesScreen], ["artists/:artistId", ArtistScreen], ["artist-access", ArtistAccessScreen], ["search", SearchScreen], ["profile", ProfileScreen], ["studio", StudioScreen], ["studio/upload", UploadScreen],
   ["settings", SettingsScreen], ["admin", AdminScreen], ["contact", ContactScreen]]
 
 function ArtistAccessScreen() {

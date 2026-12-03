@@ -15,8 +15,8 @@ export default function ListenerComments() {
             <h2>Comments</h2>
           </div>
         </div>
-        <UpgradeCard plan="Listener" testId="comments-upgrade" title="Join the conversation"
-          text="Your NewMusiq membership includes conversations with listeners and artists." />
+        <UpgradeCard plan="Pro Listener" testId="comments-upgrade" title="Join the conversation"
+          text="Pro Listener ($9.99/mo) unlocks the commentary service: talk with other listeners and artists and comment on the music you hear." />
       </section>
     )
   }
@@ -29,6 +29,7 @@ function CommentsRoom() {
   const [feedback, setFeedback] = useState("")
   const [status, setStatus] = useState("")
   const [sending, setSending] = useState(false)
+  const [replyTo, setReplyTo] = useState(null)
 
   useEffect(() => {
     api("/comments").then((r) => r.json()).then(setComments).catch(() => {})
@@ -41,12 +42,13 @@ function CommentsRoom() {
     setSending(true)
     try {
       const res = await api("/comments", {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message }),
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message, parent_id: replyTo?.id }),
       })
       const comment = await res.json()
       setComments((c) => [comment, ...c])
       setFeedback("")
-      setStatus("Thanks — your comment is awaiting review.")
+      setReplyTo(null)
+      setStatus(replyTo ? "Reply sent — it's awaiting review." : "Thanks — your comment is awaiting review.")
     } catch (err) {
       setStatus(err.message)
     } finally {
@@ -77,13 +79,24 @@ function CommentsRoom() {
                 <strong>{c.display_name}</strong>
                 <span>{c.pending ? "Pending review" : dateFmt.format(new Date(c.created_at))}</span>
               </div>
+              {c.reply_to && <p className="comment-reply-to">Replying to @{c.reply_to}</p>}
               <p>{c.message}</p>
+              {!c.pending && (
+                <button type="button" className="text-link comment-reply-btn" data-testid="comment-reply-button"
+                  onClick={() => { setReplyTo(c); document.getElementById("listener-feedback")?.focus() }}>Reply</button>
+              )}
             </div>
           </article>
         ))}
       </div>
       <form className="feedback-form" onSubmit={submit} data-testid="comment-form">
-        <label htmlFor="listener-feedback">Join the conversation</label>
+        <label htmlFor="listener-feedback">{replyTo ? `Reply to ${replyTo.display_name}` : "Join the conversation"}</label>
+        {replyTo && (
+          <p className="comment-replying" data-testid="comment-replying">
+            Replying to @{replyTo.display_name}
+            <button type="button" className="text-link" onClick={() => setReplyTo(null)} data-testid="comment-reply-cancel">Cancel</button>
+          </p>
+        )}
         <div className="comment-composer">
           <textarea id="listener-feedback" name="feedback" maxLength={600} rows={1} placeholder="Add your feedback..."
             value={feedback} data-testid="comment-input" onChange={(e) => { setFeedback(e.target.value); setStatus("") }} />

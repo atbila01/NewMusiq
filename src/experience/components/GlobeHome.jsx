@@ -7,13 +7,14 @@ import AccountMenu from "./AccountMenu"
 import GlobeSearch from "./GlobeSearch"
 import EarthGlobe from "./EarthGlobe"
 import RegionPopup from "./RegionPopup"
+import { useRegion } from "@experience/lib/region"
 import { findRegion } from "@experience/lib/regions"
 import WelcomeTour from "./WelcomeTour"
 
 export default function GlobeHome() {
   const [globeLocation, setGlobeLocation] = useState(null)
   const [mobileMenu, setMobileMenu] = useState(false)
-  const [region, setRegion] = useState(null)
+  const { setRegion } = useRegion()
   const [pending, setPending] = useState(null)
   const confirmationRef=useRef(null)
   const location = useLocation()
@@ -38,9 +39,9 @@ export default function GlobeHome() {
     window.addEventListener('keydown',key);return()=>{window.removeEventListener('keydown',key);before?.focus?.();};
   },[pending]);
   return (
-    <>
+    <div className="home-main" data-testid="home-main">
       <header className="player-header">
-        <GlobeSearch onLocate={loc => setPending({ location: loc, region: findRegion(loc.longitude, loc.latitude) })} />
+        <GlobeSearch onLocate={(loc, place) => setPending({ location: loc, region: place || findRegion(loc.longitude, loc.latitude) })} />
         <button type="button" className="ghost-btn" onClick={()=>navigate("/search")}>Find music</button>
         <div className="live-indicator" data-testid="live-indicator"><span />Live session</div>
         <div className="mobile-account">
@@ -54,13 +55,13 @@ export default function GlobeHome() {
       <div className="player-content">
         <EarthGlobe targetLocation={globeLocation}
           onRegionClick={({ lat, lon }) => { const r = findRegion(lon, lat); if (r) setPending({ region: r }) }} />
-        {region && <RegionPopup region={region} onClose={() => setRegion(null)} />}
+        <RegionPopup />
       </div>
       {pending && <div className="modal-backdrop" role="presentation"><section ref={confirmationRef} className="modal-card" role="dialog" aria-modal="true" aria-labelledby="confirm-region-title">
         <h2 id="confirm-region-title">Confirm place</h2><p>Select {pending.region?.state || pending.region?.country || pending.location?.label} and explore its music?</p>
         <div className="modal-actions"><button autoFocus type="button" onClick={()=>setPending(null)}>Cancel</button><button type="button" onClick={()=>{ if(pending.location) setGlobeLocation({...pending.location,key:Date.now()}); if(pending.region) setRegion(pending.region); setPending(null); }}>Yes, select this place</button></div>
       </section></div>}
       <WelcomeTour />
-    </>
+    </div>
   )
 }

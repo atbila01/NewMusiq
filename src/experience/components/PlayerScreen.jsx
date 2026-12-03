@@ -4,6 +4,7 @@ import PlayerBar from "./PlayerBar"
 import BrowseBar from "./BrowseBar"
 import { PlayerProvider, usePlayer } from "@experience/lib/player"
 import { LibraryProvider } from "@experience/lib/library"
+import { RegionProvider } from "@experience/lib/region"
 import VideoDock from "./VideoDock"
 
 function Shell() {
@@ -21,5 +22,5 @@ function Shell() {
 }
 
 export default function PlayerScreen() {
-  return <PlayerProvider><LibraryProvider><Shell /></LibraryProvider></PlayerProvider>
+  return <PlayerProvider><LibraryProvider><RegionProvider><Shell /></RegionProvider></LibraryProvider></PlayerProvider>
 }

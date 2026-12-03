@@ -2,9 +2,9 @@ import { useEffect, useLayoutEffect, useState } from "react"
 import { useApi, useProfile } from "@experience/lib/profile"
 
 const STEPS = [
-  { target: ".player-content", title: "Spin the globe", text: "Drag to explore and tap any country or state to hear its music, top songs and local genres." },
-  { target: '[data-testid="nav-search"]', title: "Search anything", text: "Find songs and artists, search by lyrics you remember, or sing a line to find it." },
-  { target: '[data-testid="nav-profile"]', title: "Your playlists", text: "Liked Songs and every playlist you create live on your Profile. Tap + on any song to add it." },
+  { target: ".earth-control", title: "Spin the globe", text: "Drag to explore and tap any country or state. Its top genres, songs and artists appear on the left." },
+  { target: '[data-testid="globe-search-form"]', title: "Search the globe", text: "Type a place to fly there, or a song or artist to play it. See all results for lyrics search and more." },
+  { target: '[data-testid="sidebar-profile"]', title: "Your playlists", text: "Tap your picture to open your Profile, where Liked Songs and every playlist you create live." },
 ]
 const PAD = 8
 

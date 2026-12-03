@@ -37,3 +37,12 @@ test('lyrics recognition reports missing service setup instead of inventing a ma
   assert.equal(result.statusCode,503);
   assert.match(result.data.detail,/AI service connection/);
 });
+
+test('worldwide overview returns curated music without a generation request',async()=>{
+ const result=await call('/music/region?country=Worldwide&state=');
+ assert.equal(result.statusCode,200);
+ assert.equal(result.data.source,'Curated worldwide music heritage');
+ assert.ok(result.data.top_songs.length>0);
+ assert.equal(result.data.week,undefined);
+ assert.ok(result.data.top_genres.every(g=>Array.isArray(g.songs)));
+});

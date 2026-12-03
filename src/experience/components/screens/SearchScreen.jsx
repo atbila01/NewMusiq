@@ -47,7 +47,7 @@ function HumButton({ onResult }) {
 export default function SearchScreen() {
   const api = useApi()
   const [mode, setMode] = useState("songs")
-  const [q, setQ] = useState(() => new URLSearchParams(window.location.search).get("artist") || "")
+  const [q, setQ] = useState(() => new URLSearchParams(window.location.search).get("q") || new URLSearchParams(window.location.search).get("artist") || "")
   const [res, setRes] = useState(null)
   const [busy, setBusy] = useState(false)
 

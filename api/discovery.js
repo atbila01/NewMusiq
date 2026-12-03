@@ -49,6 +49,13 @@ async function identify(text) {
   return query && query !== 'UNKNOWN' ? search(query) : [];
 }
 async function region(country, state) {
+  if (country === 'Worldwide' && !state) {
+    const songs = Object.values(heritage.REGIONS).flatMap(rows => rows.flatMap(([, tracks]) => tracks.map(([artist, title]) => ({ artist, title })))).filter(s => s.title);
+    const unique = [...new Map(songs.map(s => [s.artist + ':' + s.title, s])).values()].slice(0, 15);
+    return { name: 'Worldwide', region_key: 'Worldwide', heritage: [], top_songs: unique,
+      top_genres: Object.entries(heritage.GENRES).slice(0, 3).map(([id, g]) => ({ name: g[0], description: 'Music heritage around the world', songs: Object.values(heritage.REGIONS).flatMap(rows => rows.filter(([key]) => key === id).flatMap(([, tracks]) => tracks.map(([artist, title]) => ({ artist, title })))).filter(s => s.title).slice(0, 10) })),
+      source: 'Curated worldwide music heritage', updated_at: null };
+  }
   const selected = weeklyRegion(country, state);
   country = selected.country;
   state = selected.state;

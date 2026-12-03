@@ -166,3 +166,11 @@
   GdqbPbfAFzWypHF3Lsbt5Hc5mzy4.
 - Public /, /search and /library each returned HTTP 200 and exactly one
   GTM-TPH39XLP snippet. Analytics event delivery was not tested.
+
+## December 3 collaborator release
+
+Adapted MaknCheese04/NewMusiqMLM:Emergent 2e7ddce16788e759b3fc701a20d38f9448e2767b: brand theme, location sidebar, worldwide heritage overview, combined place/music search, navigation, private messages/unread counts, and moderated comment replies. Existing NewMusiq Supabase identities, billing/prices, canonical artists, night-Earth rendering and explicit place confirmation remain authoritative. The raw Clerk/MongoDB server and replacement flat globe were intentionally not imported. Existing weekly cache/lease/source-validation and failure fallback are preserved instead of in-process Python background tasks, which cannot be copied into Vercel's serverless lifecycle. Rocketeers uses an installed font if present and otherwise the existing fallback; no font file was supplied upstream. Other members use initials in messages; their private profile-photo storage is not made public.
+
+Applied additive migration 20261203160000_experience_messages. Only membership/session-checked RPCs access messages; no direct table privileges, email exposure, account deletion, role changes or billing changes. Reply relationships derive from approved parent records on the server, and replies remain pending until moderated. SQL transaction tests cover sender/recipient access, outsider isolation, membership rejection, unread/read changes and reply moderation/ownership; every fixture rolled back.
+
+Validation: 19 account/discovery/weekly tests and Vite build pass using direct Node equivalents of npm scripts (npm unavailable). Local browser preview timed out despite a ready Vite server; this is not authenticated browser verification. Production revision/Ready state and public interface verification pending publication.

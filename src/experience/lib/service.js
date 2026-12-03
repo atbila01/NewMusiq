@@ -65,6 +65,11 @@ export async function experienceApi(path, options = {}) {
   const parts = p.split('/').filter(Boolean).map(decodeURIComponent);
   const body = json(options);
   const meta = user.user_metadata || {};
+  if (parts[0] === 'messages' || p === '/me/comment-replies') {
+    const action = p === '/me/comment-replies' ? 'replies' : ({ users: 'users', threads: 'threads', unread: 'unread', with: method === 'POST' ? 'send' : 'conversation' })[parts[1]];
+    if (!action || !['GET','POST'].includes(method)) fail('Unknown message action.', 400);
+    return response(checked(await supabase.rpc('experience_messaging', { action, target_name: parts[2] || '', message_text: String(body.text || ''), search_query: url.searchParams.get('q') || '' })));
+  }
   if (p === '/me/role') return response(await access());
   if (p === '/me' && method === 'GET') return response(await profile(user));
   if (p === '/me' && method === 'PUT') {
@@ -156,7 +161,7 @@ export async function experienceApi(path, options = {}) {
     if (method === 'GET') return response((await records('comment', p === '/me/comments' ? user.id : undefined)).map(c => ({ ...c, pending: c.status === 'pending' })));
     if (!(await profile(user)).plan_level) fail('An active NewMusiq membership is required to comment.', 403);
     if (!body.message?.trim() || body.message.length > 600) fail('Comments must be 1–600 characters.');
-    const c = await put('comment', user, { message: body.message.trim(), display_name: meta.name || 'Listener' });
+    const c = await put('comment', user, { message: body.message.trim(), display_name: meta.newmusiq_profile?.username || meta.name || 'Listener', ...(body.parent_id ? { parent_id: String(body.parent_id) } : {}) });
     return response({ ...c, pending: true });
   }
   if (p === '/tracks/mine') return response(await records('track', user.id));
