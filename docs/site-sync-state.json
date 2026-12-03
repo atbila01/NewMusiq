@@ -4,8 +4,8 @@
     "branch": "Makayla",
     "vercel_project": "new-music/newmusiq",
     "url": "https://newmusiq-gamma.vercel.app/",
-    "last_verified_commit": "ccb0cfe91d32aaebfa80cda5873241df49ba1265",
-    "verification": "December 3 collaborator release prepared; production verification pending. Prior paid weekly service verification is recorded in emergent-integration.md."
+    "last_verified_commit": "90891f1b90a496dceffceb4a5c0023404d3379b4",
+    "verification": "Ready / Production / Current 4j7noE2H5oJgdUD7PVqsh4GMCpqT verified in Vercel dashboard at exact 90891f1. Signed-in public theme, heritage, globe, suggestions, place confirmation/cancel, messages and replies screens loaded. 19 tests/build and rollback SQL privacy tests passed. Real multi-account browser messaging not performed. Other-member avatars use initials and Rocketeers awaits a font file."
   },
   "sources": [
     {
@@ -23,7 +23,7 @@
       "repository": "MaknCheese04/NewMusiqMLM",
       "branch": "Emergent",
       "last_reviewed_commit": "2e7ddce16788e759b3fc701a20d38f9448e2767b",
-      "review": "Adapted brand/homepage/location/search/navigation/messages/replies with Supabase RPC privacy controls. Preserved night-Earth, place confirmation, existing billing and serverless weekly service; excluded raw auth/backend, generated reports and archived assets. Initials used for other-member avatars. Tests/build and rollback SQL pass; production verification pending."
+      "review": "Adapted all relevant frontend/theme/search/navigation/messages/replies through 2e7ddce. Supabase messaging RPC and reply trigger deployed and transaction-tested. Preserved night-Earth, place confirmation, canonical billing, serverless weekly cache/provenance/fallback. Excluded raw Clerk/MongoDB backend, replacement globe, generated reports and archived assets. Production 90891f1 verified Ready/Current with signed-in UI checks. Other-member photos use initials; font file pending upstream."
     }
   ],
   "rule": "Advance source revisions only after inspecting their diff. Documentation and cursor-only changes do not require another app deployment."
