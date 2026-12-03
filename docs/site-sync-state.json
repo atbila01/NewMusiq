@@ -4,8 +4,8 @@
     "branch": "Makayla",
     "vercel_project": "new-music/newmusiq",
     "url": "https://newmusiq-gamma.vercel.app/",
-    "last_verified_commit": "90891f1b90a496dceffceb4a5c0023404d3379b4",
-    "verification": "Ready / Production / Current 4j7noE2H5oJgdUD7PVqsh4GMCpqT verified in Vercel dashboard at exact 90891f1. Signed-in public theme, heritage, globe, suggestions, place confirmation/cancel, messages and replies screens loaded. 19 tests/build and rollback SQL privacy tests passed. Real multi-account browser messaging not performed. Other-member avatars use initials and Rocketeers awaits a font file."
+    "last_verified_commit": "63c72639a25f7451d19548a37dc48add4de24e80",
+    "verification": "Ready / Production / Current GC39DcpgjJ88hUyPKBZsGSjLnDds at exact 63c7263. Signed-in public multicolored flat globe, drag/zoom/fit, direct place selection, worldwide reset and separate songs overlay verified. 19 tests/build and both rollback SQL privacy suites passed. Avatars now connected through private member storage access. New York weekly request still loading during browser check; no new provider success claim. Font file missing upstream."
   },
   "sources": [
     {
@@ -23,7 +23,7 @@
       "repository": "MaknCheese04/NewMusiqMLM",
       "branch": "Emergent",
       "last_reviewed_commit": "2e7ddce16788e759b3fc701a20d38f9448e2767b",
-      "review": "All relevant upstream features through 2e7ddce adapted, now including multicolored flat globe, manual rotation, direct region selection, dedicated songs detail and private member avatars. This supersedes the prior night-Earth/confirmation preference. Existing account/billing/provider integration retained. No Rocketeers font file exists upstream. 19 tests/build and both rollback SQL suites pass; complete-globe production verification pending."
+      "review": "Adapted all relevant upstream interface features through 2e7ddce, including complete multicolored flat globe, manual rotation, direct region selection, dedicated songs overlay and private member avatars. Supersedes prior night-Earth and place-confirmation preference per explicit user request. Existing accounts/billing and serverless weekly service retained. Complete globe release 63c7263 verified Ready/Current with signed-in checks. No Rocketeers font file supplied upstream."
     }
   ],
   "rule": "Advance source revisions only after inspecting their diff. Documentation and cursor-only changes do not require another app deployment."
