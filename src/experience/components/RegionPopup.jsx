@@ -1,7 +1,6 @@
 import { useEffect } from "react"
-import { useFetch, useRegion } from "@experience/lib/region"
 import { usePlayer } from "@experience/lib/player"
-import { regionPattern } from "@experience/lib/patterns"
+import { useFetch, useRegion } from "@experience/lib/region"
 import { LikeButton, AddToPlaylist } from "./SongItem"
 
 function Loading({ error, retry, text = "Loading…" }) {
@@ -77,8 +76,20 @@ function PlaylistView({ genre, onOpen }) {
   )
 }
 
-function Overview({ data, onView }) {
+function SongsView({ data, onOpen }) {
   const updated = data.updated_at ? new Date(data.updated_at).toLocaleDateString([], { dateStyle: "medium" }) : ""
+  return (
+    <section data-testid="region-top-songs">
+      <h3 className="rp-title">{data.week ? 'Weekly regional picks' : 'Songs from this region'}</h3>
+      <p className="rp-muted">{data.source || 'Regional music heritage'} for {data.name}{updated ? ` · refreshed ${updated}` : ""} · videos from YouTube</p>
+      {data.methodology && <p className="rp-muted" data-testid="weekly-methodology">{data.methodology} AI output has not been reviewed by an editor.</p>}
+      {data.notice && <p className="rp-muted" role="status">{data.notice}</p>}
+      <div className="rp-list">{data.top_songs.map((s, i) => <div key={i}><SongRow song={s} rank={i + 1} onOpen={onOpen} />{s.source_url && <a className="rp-muted" href={s.source_url} target="_blank" rel="noopener noreferrer">Research source for {s.artist}</a>}</div>)}</div>
+    </section>
+  )
+}
+
+function Overview({ data, onView }) {
   return (
     <div className="rp-overview">
       <section data-testid="region-heritage">
@@ -105,54 +116,39 @@ function Overview({ data, onView }) {
           ))}
         </div>
       </section>
-      <section data-testid="region-top-songs">
-        <p className="rp-label">{data.week ? 'Weekly regional picks' : 'Songs from this region'}</p>
-        <p className="rp-muted">{data.source || 'Regional picks'} for {data.name}{data.week ? ` · ${data.week}` : ""}{updated ? ` · refreshed ${updated}` : ""} · videos from YouTube</p>
-        {data.methodology && <p className="rp-muted" data-testid="weekly-methodology">{data.methodology} AI output has not been reviewed by an editor.</p>}
-        {data.notice && <p className="rp-muted" role="status">{data.notice}</p>}
-        <div className="rp-list">
-          {data.top_songs.map((s, i) => <div key={i}>
-            <SongRow song={s} rank={i + 1} onOpen={(song) => onView({ type: "video", song })} />
-            {s.source_url && <a className="rp-muted" href={s.source_url} target="_blank" rel="noopener noreferrer">Research source for {s.artist}</a>}
-          </div>)}
-        </div>
-      </section>
+      <SongsView data={data} onOpen={(song) => onView({ type: "video", song })} />
     </div>
   )
 }
 
-export default function RegionPopup() {
- const { region, info, view, open: push, back, close: onClose } = useRegion()
- const { data, error, retry } = info
- const openSong = song => push({ type: "video", song })
- const pattern = regionPattern(region.country, region.state)
+export default function RegionDetail() {
+  const { region, info, view, depth, open, back, close } = useRegion()
+  const data = info.data
   useEffect(() => {
-    const onKey = (e) => { if (e.key === "Escape") onClose() }
+    const onKey = (e) => { if (e.key === "Escape") close() }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
-  }, [onClose])
+  }, [close])
+  if (!view || !data) return null
+  const openSong = (song) => open({ type: "video", song })
 
-  if (!view) return null
   return (
     <div className="region-popup" role="dialog" aria-label={`Music of ${region.state || region.country}`} data-testid="region-popup">
-      <div className="rp-border left" style={{ backgroundImage: pattern.image }} data-testid={`region-border-${pattern.key}`} aria-hidden="true" />
       <div className="rp-body">
         <header className="rp-header">
-          {view.type !== "overview" ? (
-            <button type="button" className="rp-back" onClick={back} data-testid="region-back">← Back</button>
-          ) : <p className="player-kicker">{region.state ? region.country.replace(" of America", "") : "Country"}</p>}
+          {depth > 1 ? <button type="button" className="rp-back" onClick={back} data-testid="region-back">Back</button>
+            : <p className="player-kicker">{region.state ? region.country.replace(" of America", "") : "Music of"}</p>}
           <h2 data-testid="region-name">{region.state || region.country}</h2>
-          <button type="button" className="rp-close" aria-label="Close" onClick={onClose} data-testid="region-close">×</button>
+          <button type="button" className="rp-close" aria-label="Close" onClick={close} data-testid="region-close">×</button>
         </header>
         <div className="rp-scroll">
-          {!data ? <Loading error={error} retry={retry} text="Building this week's lists…" /> :
-            view.type === "overview" || view.type === "songs" ? <Overview data={data} onView={push} /> :
+          {view.type === "overview" ? <Overview data={data} onView={open} /> :
+            view.type === "songs" ? <SongsView data={data} onOpen={openSong} /> :
             view.type === "heritage" ? <HeritageView genreId={view.id} regionKey={data.region_key} onOpen={openSong} /> :
             view.type === "playlist" ? <PlaylistView genre={view.genre} onOpen={openSong} /> :
             <VideoView key={`${view.song.artist}-${view.song.title}`} song={view.song} />}
         </div>
       </div>
-      <div className="rp-border right" style={{ backgroundImage: pattern.image }} aria-hidden="true" />
     </div>
   )
 }

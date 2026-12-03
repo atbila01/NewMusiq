@@ -201,6 +201,11 @@ export async function experienceApi(path, options = {}) {
     return response(checked(await supabase.rpc('experience_studio_stats')));
   }
 
+  if (parts[0] === 'users' && parts[1] && parts[2] === 'photo' && method === 'GET') {
+    const avatar = checked(await supabase.rpc('experience_member_photo', { target_name: parts[1] }));
+    if (!avatar?.path) fail('No profile photo.', 404);
+    return new Response(await media(avatar.path));
+  }
   if (parts[0] === 'admin' || parts[0] === 'users') {
     if ((await access()).role !== 'admin') fail('Administrator access required.', 403);
     if (p === '/admin/artists' && method === 'GET') return response(checked(await supabase.rpc('experience_artist_claims')));

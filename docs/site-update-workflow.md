@@ -32,8 +32,10 @@ Any future separate HTML entry point must include the same snippet.
    updates from frontend/src to src/experience with the existing alias/auth
    adaptations. Its raw backend uses different accounts/data and cannot be
    blindly merged into NewMusiq.
-2. Preserve Supabase accounts, existing NewMusiq billing and plan definitions,
-   rotating night-Earth texture, and explicit place confirmation.
+2. Preserve Supabase accounts and existing NewMusiq billing/plan definitions.
+   The December 3 explicit request to use all Makayla features supersedes the
+   night-Earth and confirmation preference: use her multicolored flat-shaded
+   globe and direct place selection.
 3. Run account/discovery tests and a production build, plus checks appropriate
    to the change. `npm run build` now runs the tests before Vite, including in
    Vercel. Failed tests/builds cannot become a successful production build.

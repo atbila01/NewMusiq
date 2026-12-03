@@ -5,7 +5,6 @@ import { LineSegments2 } from "three/addons/lines/LineSegments2.js"
 import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js"
 import { createAdminBoundaryPositions, createEarthMaps, pointOnGlobe } from "@experience/lib/earthMaps"
 import { latLonFromPoint } from "@experience/lib/regions"
-import nightEarth from '../../assets/earth-at-night-nasa.jpg';
 
 function glowTexture() {
   const c = document.createElement("canvas")
@@ -35,7 +34,6 @@ export default function EarthGlobe({
   regionClick.current = onRegionClick
   const rotation = useRef({ x: -0.12, y: -0.32 })
   const cameraDistance = useRef(3.25)
-  const idleRotation = useRef(!window.matchMedia("(prefers-reduced-motion: reduce)").matches)
   const drag = useRef({
     active: false,
     x: 0,
@@ -46,7 +44,6 @@ export default function EarthGlobe({
 
   useEffect(() => {
     if (!targetLocation) return
-    idleRotation.current = false
 
     // SphereGeometry's UV seam puts 90°W at the camera-facing center.
     const longitude = -THREE.MathUtils.degToRad(targetLocation.longitude + 90)
@@ -80,17 +77,16 @@ export default function EarthGlobe({
     })
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
     renderer.outputColorSpace = THREE.SRGBColorSpace
-    renderer.toneMapping = THREE.ACESFilmicToneMapping
-    renderer.toneMappingExposure = 1.12
+    renderer.toneMapping = THREE.NoToneMapping
 
-    const texture = new THREE.TextureLoader().load(nightEarth)
+    const maps = createEarthMaps()
+    const texture = new THREE.CanvasTexture(maps.color)
+    const bumpTexture = new THREE.CanvasTexture(maps.height)
     texture.colorSpace = THREE.SRGBColorSpace
     texture.anisotropy = renderer.capabilities.getMaxAnisotropy()
+    bumpTexture.anisotropy = renderer.capabilities.getMaxAnisotropy()
     const geometry = new THREE.SphereGeometry(1, 192, 192)
-    const material = new THREE.MeshBasicMaterial({
-      map: texture,
-      toneMapped: false,
-    })
+    const material = new THREE.MeshBasicMaterial({ map: texture })
     const earth = new THREE.Mesh(geometry, material)
     earth.rotation.set(rotation.current.x, rotation.current.y, 0)
     scene.add(earth)
@@ -102,7 +98,7 @@ export default function EarthGlobe({
     const boundaryGeometry = new LineSegmentsGeometry()
     boundaryGeometry.setPositions(createAdminBoundaryPositions())
     const boundaryMaterial = new LineMaterial({
-      color: 0x6b4a14,
+      color: 0x0b0b52,
       linewidth: 0.9,
       transparent: true,
       opacity: 0,
@@ -112,16 +108,6 @@ export default function EarthGlobe({
     boundaryLines.renderOrder = 4
     earth.add(boundaryLines)
 
-    const rim = new THREE.Mesh(
-      new THREE.SphereGeometry(1.016, 128, 128),
-      new THREE.MeshBasicMaterial({
-        color: 0xe2b65b,
-        side: THREE.BackSide,
-        transparent: true,
-        opacity: 0.82,
-      }),
-    )
-    earth.add(rim)
 
     scene.add(new THREE.HemisphereLight(0xead8ff, 0x09030f, 1.25))
     const keyLight = new THREE.DirectionalLight(0xffe5a2, 3.15)
@@ -152,7 +138,6 @@ export default function EarthGlobe({
       const steps = Math.min((now - last) / (1000 / 60), 60)
       last = now
       const ease = (k) => 1 - Math.pow(1 - k, steps)
-      if (idleRotation.current && !drag.current.active) rotation.current.y += 0.00065 * steps
       earth.rotation.x += (rotation.current.x - earth.rotation.x) * ease(0.13)
       earth.rotation.y += (rotation.current.y - earth.rotation.y) * ease(0.13)
       camera.position.z += (cameraDistance.current - camera.position.z) * ease(0.12)
@@ -180,10 +165,9 @@ export default function EarthGlobe({
       geometry.dispose()
       material.dispose()
       texture.dispose()
+      bumpTexture.dispose()
       boundaryGeometry.dispose()
       boundaryMaterial.dispose()
-      rim.geometry.dispose()
-      rim.material.dispose()
       glow.dispose()
       three.current = null
       renderer.dispose()
@@ -227,7 +211,6 @@ export default function EarthGlobe({
   }
 
   function startDrag(event) {
-    idleRotation.current = false
     event.currentTarget.setPointerCapture(event.pointerId)
     drag.current = {
       active: true,
@@ -317,8 +300,6 @@ export default function EarthGlobe({
           −
         </button>
       </div>
-      <div className="globe-orbit orbit-one" />
-      <div className="globe-orbit orbit-two" />
       <div
         className="earth-control"
         role="img"
@@ -330,13 +311,6 @@ export default function EarthGlobe({
         onWheel={zoomWithWheel}
       >
         <canvas ref={canvasRef} className="earth-canvas" />
-      </div>
-      <div className="globe-caption">
-        <span className="drag-icon">↔</span>
-        <div>
-          <strong>Explore the world</strong>
-          <span>Click and drag to rotate</span>
-        </div>
       </div>
     </div>
   )

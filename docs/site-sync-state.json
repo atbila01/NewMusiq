@@ -23,7 +23,7 @@
       "repository": "MaknCheese04/NewMusiqMLM",
       "branch": "Emergent",
       "last_reviewed_commit": "2e7ddce16788e759b3fc701a20d38f9448e2767b",
-      "review": "Adapted all relevant frontend/theme/search/navigation/messages/replies through 2e7ddce. Supabase messaging RPC and reply trigger deployed and transaction-tested. Preserved night-Earth, place confirmation, canonical billing, serverless weekly cache/provenance/fallback. Excluded raw Clerk/MongoDB backend, replacement globe, generated reports and archived assets. Production 90891f1 verified Ready/Current with signed-in UI checks. Other-member photos use initials; font file pending upstream."
+      "review": "All relevant upstream features through 2e7ddce adapted, now including multicolored flat globe, manual rotation, direct region selection, dedicated songs detail and private member avatars. This supersedes the prior night-Earth/confirmation preference. Existing account/billing/provider integration retained. No Rocketeers font file exists upstream. 19 tests/build and both rollback SQL suites pass; complete-globe production verification pending."
     }
   ],
   "rule": "Advance source revisions only after inspecting their diff. Documentation and cursor-only changes do not require another app deployment."

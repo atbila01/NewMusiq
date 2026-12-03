@@ -3,12 +3,14 @@ import { useNavigate } from "react-router-dom"
 import Icon from "./Icon"
 import { findCountryLocation } from "@experience/lib/earthMaps"
 import { findStateLocation, suggestPlaces } from "@experience/lib/regions"
+import { useRegion } from "@experience/lib/region"
 import { useApi } from "@experience/lib/profile"
 import { usePlayer } from "@experience/lib/player"
 import { itemFromTrack, itemFromVideo, playItem } from "@experience/lib/library"
 
 export default function GlobeSearch({ onLocate }) {
   const api = useApi()
+  const { setRegion } = useRegion()
   const player = usePlayer()
   const navigate = useNavigate()
   const [query, setQuery] = useState("")
@@ -36,7 +38,8 @@ export default function GlobeSearch({ onLocate }) {
 
   function goPlace(p) {
     const loc = (p.state && findStateLocation(p.state)) || findCountryLocation(p.country)
-    if (loc) onLocate({ ...loc, key: Date.now() }, { country: p.country, state: p.state })
+    if (loc) onLocate({ ...loc, key: Date.now() })
+    setRegion({ country: p.country, state: p.state })
     setQuery(p.state || p.country)
     setOpen(false)
   }

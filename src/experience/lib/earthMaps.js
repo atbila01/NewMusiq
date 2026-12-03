@@ -2,7 +2,6 @@ import {
   geoArea,
   geoCentroid,
   geoEquirectangular,
-  geoGraticule10,
   geoPath,
 } from "d3-geo"
 import { feature, mesh } from "topojson-client"
@@ -98,6 +97,19 @@ export function findCountryLocation(query) {
   }
 }
 
+const PALETTE = { ocean: "#0b0b52", teal: "#0a9fbc", yellow: "#efc522", orange: "#d95f33", red: "#cc3127", purple: "#521c52", cream: "#e8e2c8" }
+
+function continentColor(country) {
+  if (Number(country.id) === 643) return PALETTE.yellow
+  const [lon, lat] = geoCentroid(country)
+  if (lat < -58) return PALETTE.cream
+  if (lon < -25) return lat > 13 ? PALETTE.teal : PALETTE.orange
+  if (lon < 60 && lat >= 35) return PALETTE.yellow
+  if (lon < 52 && lat < 35) return lon > 34 && lat > 12 ? PALETTE.purple : PALETTE.red
+  if (lon > 110 && lat < -10) return PALETTE.orange
+  return PALETTE.purple
+}
+
 export function createEarthMaps() {
   const color = createCanvas()
   const height = createCanvas()
@@ -124,61 +136,21 @@ export function createEarthMaps() {
     .scale(WIDTH / (2 * Math.PI))
     .precision(0.1)
 
-  const ocean = colorContext.createRadialGradient(
-    WIDTH * 0.35,
-    HEIGHT * 0.22,
-    WIDTH * 0.04,
-    WIDTH * 0.5,
-    HEIGHT * 0.52,
-    WIDTH * 0.62,
-  )
-  ocean.addColorStop(0, "#3b2053")
-  ocean.addColorStop(0.42, "#211033")
-  ocean.addColorStop(0.78, "#120820")
-  ocean.addColorStop(1, "#07030e")
-  colorContext.fillStyle = ocean
-  colorContext.fillRect(0, 0, WIDTH, HEIGHT)
-
-  const oceanGlow = colorContext.createLinearGradient(0, 0, 0, HEIGHT)
-  oceanGlow.addColorStop(0, "rgba(179, 121, 198, .16)")
-  oceanGlow.addColorStop(0.25, "rgba(116, 67, 139, .04)")
-  oceanGlow.addColorStop(0.72, "rgba(4, 2, 10, .06)")
-  oceanGlow.addColorStop(1, "rgba(2, 1, 6, .4)")
-  colorContext.fillStyle = oceanGlow
+  colorContext.fillStyle = PALETTE.ocean
   colorContext.fillRect(0, 0, WIDTH, HEIGHT)
 
   const colorPath = geoPath(projection, colorContext)
-  colorContext.beginPath()
-  colorPath(geoGraticule10())
-  colorContext.strokeStyle = "rgba(244, 218, 143, .07)"
-  colorContext.lineWidth = 1.25
-  colorContext.stroke()
-
-  colorContext.save()
-  colorContext.shadowColor = "rgba(237, 187, 84, .35)"
-  colorContext.shadowBlur = 14
-  colorContext.beginPath()
-  colorPath(countries)
-  const land = colorContext.createLinearGradient(0, 0, WIDTH, HEIGHT)
-  land.addColorStop(0, "#f1d58a")
-  land.addColorStop(0.34, "#d7aa50")
-  land.addColorStop(0.7, "#b57d2e")
-  land.addColorStop(1, "#76501f")
-  colorContext.fillStyle = land
-  colorContext.fill()
-  colorContext.restore()
+  for (const country of countries.features) {
+    colorContext.beginPath()
+    colorPath(country)
+    colorContext.fillStyle = continentColor(country)
+    colorContext.fill()
+  }
 
   colorContext.beginPath()
   colorPath(countryBorders)
-  colorContext.strokeStyle = "rgba(142, 103, 31, .92)"
-  colorContext.lineWidth = 1.35
-  colorContext.stroke()
-
-
-  colorContext.beginPath()
-  colorPath(coastlines)
-  colorContext.strokeStyle = "#f8dda0"
-  colorContext.lineWidth = 3.25
+  colorContext.strokeStyle = "rgba(11, 11, 94, .28)"
+  colorContext.lineWidth = 1.1
   colorContext.stroke()
 
   heightContext.fillStyle = "#181818"
