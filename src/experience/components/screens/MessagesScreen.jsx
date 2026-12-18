@@ -29,9 +29,9 @@ function NewChat({ onPick }) {
   }, [q, api])
   return (
     <div className="msg-new">
-      <input value={q} onChange={(e) => setQ(e.target.value)} aria-label="Find a listener by username" placeholder="Message someone by username" data-testid="messages-user-search" />
+      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="New message: search a username" data-testid="messages-user-search" />
       {list.map((u) => (
-        <button key={u.username} type="button" className="msg-thread" onClick={() => { onPick(u.username); setQ("") }} data-testid="messages-user-result">
+        <button key={u.username} type="button" className="thread-row" onClick={() => { onPick(u.username); setQ("") }} data-testid="messages-user-result">
           <PersonPic username={u.username} hasPhoto={u.has_photo} /><span><strong>@{u.username}</strong></span>
         </button>
       ))}
@@ -61,7 +61,7 @@ function Conversation({ username, onSent }) {
 
   return (
     <div className="msg-convo" data-testid="messages-conversation">
-      <header><h2 data-testid="messages-convo-name">@{username}</h2></header>
+      <header className="msg-convo-head"><PersonPic username={username} hasPhoto={data?.has_photo} /><h2 data-testid="messages-convo-name">{username}</h2></header>
       <div className="msg-list">
         {!data ? <p className="rp-muted">{error || "Loading…"}</p> : data.messages.length === 0 ? <p className="rp-muted">Say hello to @{username}.</p> :
           data.messages.map((m) => (
@@ -80,39 +80,12 @@ function Conversation({ username, onSent }) {
   )
 }
 
-function Inbox() {
-  const api = useApi()
-  const [threads, setThreads] = useState(null)
-  const [active, setActive] = useState("")
-  const load = useCallback(() => api("/messages/threads").then((r) => r.json()).then(setThreads).catch(() => setThreads([])), [api])
-  useEffect(() => { load(); const t = setInterval(load, 15000); return () => clearInterval(t) }, [load])
-  return (
-    <div className="msg-layout">
-      <aside className="msg-threads" data-testid="messages-threads">
-        <NewChat onPick={setActive} />
-        {threads === null ? <p className="rp-muted">Loading…</p> : threads.length === 0 ? <p className="rp-muted">No conversations yet.</p> :
-          threads.map((t) => (
-            <button key={t.username} type="button" className={`msg-thread ${active === t.username ? "active" : ""}`}
-              onClick={() => { setActive(t.username); setTimeout(load, 500) }} data-testid="messages-thread">
-              <PersonPic username={t.username} hasPhoto={t.has_photo} />
-              <span><strong>@{t.username}</strong><em>{t.last.mine ? "You: " : ""}{t.last.text}</em></span>
-              {t.unread > 0 && <b className="side-badge static">{t.unread}</b>}
-            </button>
-          ))}
-      </aside>
-      {active ? <Conversation key={active} username={active} onSent={load} /> : (
-        <div className="msg-convo empty"><p className="rp-muted">Pick a conversation or message someone by username.</p></div>
-      )}
-    </div>
-  )
-}
-
 function Replies() {
   const api = useApi()
   const [list, setList] = useState(null)
   useEffect(() => { api("/me/comment-replies").then((r) => r.json()).then(setList).catch(() => setList([])) }, [api])
-  if (!list) return <p className="rp-muted">Loading…</p>
-  if (!list.length) return <p className="rp-muted" data-testid="replies-empty">No replies to your comments yet.</p>
+  if (!list) return <p className="pane-muted">Loading…</p>
+  if (!list.length) return <p className="pane-muted" data-testid="replies-empty">No replies to your comments yet.</p>
   return (
     <div className="msg-replies" data-testid="replies-list">
       {list.map((r) => (
@@ -126,25 +99,56 @@ function Replies() {
   )
 }
 
-export default function MessagesScreen() {
-  const { profile } = useProfile()
-  const [tab, setTab] = useState("messages")
-  const pro = (profile?.plan_level || 0) >= 2
+const day = (iso) => new Date(iso).toLocaleString([], { month: "short", day: "numeric" })
+const time = (iso) => new Date(iso).toLocaleString([], { hour: "numeric", minute: "2-digit" }).replace(" ", "").toLowerCase()
+
+function Threads({ threads, active, onPick }) {
   return (
-    <Screen kicker="Talk music" title="Messages" testId="messages-screen">
-      {!pro ? (
-        <UpgradeCard plan="Listener" testId="messages-upgrade" title="Chat with listeners and artists"
-          text={`${BILLING_PLANS.listener.name} (${(BILLING_PLANS.listener.cents / 100).toFixed(2)}/mo) includes private messages and replies to your comments.`} />
-      ) : (
-        <>
-          <div className="search-modes">
-            {[["messages", "Private messages"], ["replies", "Comment replies"]].map(([k, l]) => (
-              <button key={k} type="button" className={tab === k ? "active" : ""} onClick={() => setTab(k)} data-testid={`messages-tab-${k}`}>{l}</button>
-            ))}
-          </div>
-          {tab === "messages" ? <Inbox /> : <Replies />}
-        </>
-      )}
+    <div className="side-threads" data-testid="messages-threads">
+      <NewChat onPick={onPick} />
+      <button type="button" className={`thread-row ${active === "@replies" ? "active" : ""}`} onClick={() => onPick("@replies")} data-testid="messages-tab-replies">
+        <span className="msg-pic tone-red">↩</span>
+        <span className="thread-text"><strong>Comment replies</strong><em>Replies to your song comments</em></span>
+      </button>
+      {threads === null ? <p className="loc-loading">Loading…</p> : threads.length === 0 ? <p className="loc-loading">No conversations yet.</p> :
+        threads.map((t) => (
+          <button key={t.username} type="button" className={`thread-row ${active === t.username ? "active" : ""}`} onClick={() => onPick(t.username)} data-testid="messages-thread">
+            <PersonPic username={t.username} hasPhoto={t.has_photo} />
+            <span className="thread-text">
+              <strong>{t.username}</strong>
+              <em>{t.last.mine ? "You: " : ""}{t.last.text}</em>
+              <time>{day(t.last.created_at)}&nbsp;&nbsp;{time(t.last.created_at)}</time>
+            </span>
+            {t.unread > 0 && <b className="side-badge static">{t.unread}</b>}
+          </button>
+        ))}
+    </div>
+  )
+}
+
+function Upgrade() {
+  return (
+    <Screen title="Messages" testId="messages-screen">
+      <UpgradeCard plan="Listener" testId="messages-upgrade" title="Chat with listeners and artists"
+        text={BILLING_PLANS.listener.name + " includes private messages and comment replies."} />
+    </Screen>
+  )
+}
+
+export default function MessagesScreen() {
+  const api = useApi()
+  const { profile } = useProfile()
+  const pro = (profile?.plan_level || 0) >= 2
+  const [threads, setThreads] = useState(null)
+  const [active, setActive] = useState("")
+  const load = useCallback(() => api("/messages/threads").then((r) => r.json()).then(setThreads).catch(() => setThreads([])), [api])
+  useEffect(() => { if (!pro) return; load(); const t = setInterval(load, 15000); return () => clearInterval(t) }, [load, pro])
+  if (!pro) return <Upgrade />
+  const pick = (u) => { setActive(u); setTimeout(load, 600) }
+  return (
+    <Screen title="Messages" testId="messages-screen" side={<Threads threads={threads} active={active} onPick={pick} />}>
+      {active === "@replies" ? <><h2 className="pane-h yellow">Comment Replies</h2><Replies /></>
+        : active ? <Conversation key={active} username={active} onSent={load} /> : null}
     </Screen>
   )
 }

@@ -13,7 +13,7 @@ export default function AccountMenu({ idPrefix = "account-menu", className = "" 
       <button type="button" role="menuitem" data-testid={`${idPrefix}-change-plan`}
         onClick={() => navigate("/subscribe")}>Change plan</button>
       {role === "admin" && (
-        <button type="button" role="menuitem" data-testid={`${idPrefix}-admin`} onClick={() => navigate("/admin")}>Admin</button>
+        <button type="button" role="menuitem" data-testid={`${idPrefix}-admin`} onClick={() => navigate("/settings?tab=admin")}>Admin</button>
       )}
       <button type="button" role="menuitem" data-testid={`${idPrefix}-sign-out`}
         onClick={() => signOut({ redirectUrl: "/sign-in" })}>Sign out</button>

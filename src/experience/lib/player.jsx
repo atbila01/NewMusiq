@@ -32,7 +32,7 @@ export function PlayerProvider({ children }) {
     setLoadingId(t.id)
     setError("")
     try {
-      const preview = !listener
+      const preview = true
       const src = await blobUrl(api, `/tracks/${t.id}/${preview ? "preview" : "audio"}`)
       const cover = t.has_cover ? await blobUrl(api, `/tracks/${t.id}/cover`).catch(() => "") : ""
       release()
@@ -61,7 +61,7 @@ export function PlayerProvider({ children }) {
     release()
     audio.current.src = song.preview_url
     setTrack({ id, title: song.title, artist_name: song.artist, cover: song.artwork, preview: true,
-      previewSeconds: 30, location: "Apple Music preview",
+      previewSeconds: 30, location: "30-second preview",
       item: { kind: "song", ref_id: String(song.id), title: song.title, artist: song.artist, artwork: song.artwork || "", preview_url: song.preview_url || "" } })
     setTime(0)
     try {
@@ -78,9 +78,10 @@ export function PlayerProvider({ children }) {
     else audio.current.pause()
   }, [])
 
+  const stop = useCallback(() => { audio.current?.pause() }, [])
   const seek = useCallback((t) => { if (audio.current) audio.current.currentTime = t }, [])
 
-  const value = { track, isPlaying, time, duration, loadingId, error, play, playSong, toggle, seek, listener }
+  const value = { track, isPlaying, time, duration, loadingId, error, play, playSong, toggle, seek, stop, listener }
   return (
     <PlayerContext.Provider value={value}>
       <audio ref={audio} data-testid="release-audio"

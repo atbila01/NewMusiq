@@ -1,14 +1,14 @@
-export default function Screen({ kicker, title, children, testId, actions }) {
+import Pane from "../Pane"
+import { SideSlot, SideTitle } from "@experience/lib/slot"
+
+export default function Screen({ title, side, children, testId, actions, tone = "purple", sideTone = "ink" }) {
   return (
-    <div className="screen" data-testid={testId}>
-      <header className="screen-head">
-        <div>
-          <p className="player-kicker">{kicker}</p>
-          <h1>{title}</h1>
-        </div>
-        {actions}
-      </header>
-      {children}
-    </div>
+    <>
+      <SideSlot tone={sideTone}>
+        <SideTitle>{title}</SideTitle>
+        {side}
+      </SideSlot>
+      <Pane tone={tone} testId={testId} actions={actions}>{children}</Pane>
+    </>
   )
 }

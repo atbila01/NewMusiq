@@ -1,21 +1,8 @@
 import { useEffect, useState } from "react"
 import { NavLink, useLocation, useNavigate } from "react-router-dom"
 import Icon from "./Icon"
-import LocationPanel from "./LocationPanel"
 import { initials, useApi, useProfile } from "@experience/lib/profile"
-
-const LINKS = [
-  { label: "Explore the Globe", to: "/" },
-  { label: "Search", to: "/search" },
-  { label: "My Profile", to: "/profile" },
-  { label: "Messages", to: "/messages" },
-  { label: "Artist Studio", to: "/studio" },
-  { label: "Settings", to: "/settings" },
-  { label: "Contact Us", to: "/contact" },
-  { label: "Admin", to: "/admin", admin: true },
-]
-const TITLES = { search: "Search", profile: "My Profile", messages: "Messages", studio: "Artist Studio", settings: "Settings", contact: "Contact Us", admin: "Admin" }
-const slug = (s) => s.toLowerCase().replace(/\s+/g, "-")
+import { useSlot } from "@experience/lib/slot"
 
 export function Avatar({ className = "profile-avatar", testId }) {
   const { profile, photoUrl } = useProfile()
@@ -39,25 +26,9 @@ function useUnread() {
   return count
 }
 
-function NavPanel({ section }) {
-  const { role } = useProfile()
-  return (
-    <div className="side-nav" data-testid="side-nav">
-      <h2 className="loc-title" data-testid="side-screen-title">{TITLES[section] || "NewMusiq"}</h2>
-      <div className="loc-rule" aria-hidden="true" />
-      <nav aria-label="Main navigation">
-        {LINKS.filter((l) => !l.admin || role === "admin").map((l) => (
-          <NavLink key={l.to} to={l.to} end={l.to === "/"} className={({ isActive }) => (isActive ? "active" : "")}
-            data-testid={`nav-${slug(l.label)}`}>{l.label}</NavLink>
-        ))}
-      </nav>
-    </div>
-  )
-}
-
 function BottomIcons() {
   const unread = useUnread()
-  const items = [["messages", "contact", "Messages"], ["studio", "studio", "Artist Studio"], ["settings", "settings", "Settings"]]
+  const items = [["messages", "chat", "Messages"], ["studio", "studio", "Artist Studio"], ["settings", "settings", "Settings"]]
   return (
     <nav className="side-icons" aria-label="Quick links">
       {items.map(([to, icon, label]) => (
@@ -73,10 +44,10 @@ function BottomIcons() {
 
 export default function Sidebar() {
   const { profile } = useProfile()
+  const { setEl, tone } = useSlot()
   const navigate = useNavigate()
-  const section = useLocation().pathname.split("/")[1]
   return (
-    <aside className="player-sidebar" data-testid="side-panel">
+    <aside className={`player-sidebar side-tone-${tone}`} data-testid="side-panel">
       <button type="button" className="side-profile" onClick={() => navigate("/profile")} data-testid="sidebar-profile">
         <Avatar className="side-avatar" testId="sidebar-avatar" />
         <span>
@@ -85,7 +56,7 @@ export default function Sidebar() {
         </span>
       </button>
       <div className="side-line" />
-      <div className="side-middle">{section ? <NavPanel section={section} /> : <><LocationPanel /><NavPanel section="" /></>}</div>
+      <div className="side-middle" ref={setEl} />
       <div className="side-line" />
       <BottomIcons />
     </aside>

@@ -91,6 +91,36 @@ export async function experienceApi(path, options = {}) {
     const result = checked(await supabase.functions.invoke('experience-admin', {body:{action:'delete-account',confirmation:'DELETE MY ACCOUNT'}}));
     if(result.error) fail(result.error); return response(result);
   }
+  if (p === '/songs/info' || p === '/songs/rate') {
+    const writing = p === '/songs/rate';
+    const title = String(writing ? body.title : url.searchParams.get('title') || '').trim().slice(0, 240);
+    const artist = String(writing ? body.artist : url.searchParams.get('artist') || '').trim().slice(0, 240);
+    if (!title) fail('Choose a song.');
+    const bytes = new TextEncoder().encode(JSON.stringify([artist, title]).normalize('NFC').toLowerCase());
+    const key = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), b => b.toString(16).padStart(2, '0')).join('');
+    if (writing) {
+      if (method !== 'POST' || !Number.isInteger(body.stars) || body.stars < 1 || body.stars > 5) fail('Choose one to five stars.');
+      checked(await supabase.from('song_ratings').upsert({user_id:user.id, track_key:key, rating:body.stars, updated_at:new Date().toISOString()}));
+      return response({mine:body.stars});
+    }
+    const {data, error} = await supabase.from('song_ratings').select('rating').eq('user_id',user.id).eq('track_key',key).maybeSingle();
+    const query = encodeURIComponent([artist, title].join(' ').trim());
+    const links = [
+      {name:'Spotify', url:'https://open.spotify.com/search/' + query},
+      {name:'Apple Music', url:'https://music.apple.com/us/search?term=' + query},
+      {name:'YouTube Music', url:'https://music.youtube.com/search?q=' + query}
+    ];
+    return response({key, rating:{mine:data?.rating || 0, unavailable:Boolean(error)}, links});
+  }
+  if (p === '/songs/artist') {
+    const name = (url.searchParams.get('name') || '').trim();
+    const {REGIONS} = (await import('../../../api/regional-genres.json')).default;
+    const songs = Object.values(REGIONS).flatMap(rows => rows.flatMap(([,tracks]) => tracks))
+      .filter(([artist,title]) => title && artist?.toLowerCase() === name.toLowerCase()).map(([artist,title]) => ({artist,title}));
+    const releases = (await records('track')).filter(t => t.artist_name?.toLowerCase() === name.toLowerCase())
+      .map(t => ({title:t.title,artist:name,track_id:t.id}));
+    return response({name, top:[...new Map([...songs,...releases].map(t => [t.title,t])).values()]});
+  }
   if (p === '/me/settings') {
     if (method === 'PUT') {
       const values = Object.fromEntries(Object.entries(body).filter(([k]) => Object.hasOwn(defaults, k)));
@@ -137,7 +167,7 @@ export async function experienceApi(path, options = {}) {
   }
   if (parts[0] === 'me' && parts[1] === 'playlists' && parts[2]) {
     const id = parts[2];
-    if (id.startsWith('legacy-')) fail('This is an existing NewMusiq playlist. Its songs are preserved; create a new playlist to add videos.');
+    if (id.startsWith('legacy-')) fail('This is an existing NewMusiq playlist. Its songs are preserved; create a new playlist to add songs.');
     if (method === 'DELETE' && parts.length === 3) return response(await remove('playlist', id, user));
     const playlist = await getRecord('playlist', id);
     if (parts[3] === 'cover') return new Response(await media(playlist.cover_path));
@@ -158,10 +188,10 @@ export async function experienceApi(path, options = {}) {
     return response(await put('feedback', user, { topic: String(body.topic || 'General feedback').slice(0, 60), message: body.message.trim(), username: meta.name || '', email: user.email }));
   }
   if (p === '/comments' || p === '/me/comments') {
-    if (method === 'GET') return response((await records('comment', p === '/me/comments' ? user.id : undefined)).map(c => ({ ...c, pending: c.status === 'pending' })));
+    if (method === 'GET') return response((await records('comment', p === '/me/comments' ? user.id : undefined)).filter(c => !url.searchParams.has('song') || c.song_key === url.searchParams.get('song')).map(c => ({ ...c, pending: c.status === 'pending' })));
     if (!(await profile(user)).plan_level) fail('An active NewMusiq membership is required to comment.', 403);
     if (!body.message?.trim() || body.message.length > 600) fail('Comments must be 1–600 characters.');
-    const c = await put('comment', user, { message: body.message.trim(), display_name: meta.newmusiq_profile?.username || meta.name || 'Listener', ...(body.parent_id ? { parent_id: String(body.parent_id) } : {}) });
+    const c = await put('comment', user, { song_key: String(body.song_key || '').slice(0,64), song_title: String(body.song_title || '').slice(0,500), message: body.message.trim(), display_name: meta.newmusiq_profile?.username || meta.name || 'Listener', ...(body.parent_id ? { parent_id: String(body.parent_id) } : {}) });
     return response({ ...c, pending: true });
   }
   if (p === '/tracks/mine') return response(await records('track', user.id));

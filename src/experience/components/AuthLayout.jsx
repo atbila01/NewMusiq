@@ -1,5 +1,4 @@
 import { Link, useNavigate } from "react-router-dom"
-import GlobeMark from "./GlobeMark"
 
 export default function AuthLayout({ mode = "login", title, backTo, aside, footer, children }) {
   const navigate = useNavigate()
@@ -16,7 +15,7 @@ export default function AuthLayout({ mode = "login", title, backTo, aside, foote
           </button>
         )}
         <div className="login-shell">
-          <Link className="wordmark" to="/" aria-label="NewMusiq home" data-testid="auth-wordmark">NewMusiq</Link>
+          <Link className="wordmark nm-logo-link" to="/" aria-label="NewMusiq home" data-testid="auth-wordmark"><span className="nm-logo" aria-hidden="true" /></Link>
           <div className="form-block">
             <p className="eyebrow">Your music home</p>
             {title && <h1 data-testid="auth-title">{title}</h1>}
@@ -28,7 +27,7 @@ export default function AuthLayout({ mode = "login", title, backTo, aside, foote
       <section className={`brand-panel ${aside ? "plans-panel" : ""}`} aria-label={aside ? "Subscription plans" : "Explore the world through music"}>
         {aside || (
           <>
-            <GlobeMark />
+            <span className="nm-clef" role="img" aria-label="NewMusiq treble clef globe logo" data-testid="auth-clef-logo" />
             <p>Explore the World Through Music</p>
           </>
         )}

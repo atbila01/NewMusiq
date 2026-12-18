@@ -3,15 +3,14 @@ import { useNavigate } from "react-router-dom"
 import Icon from "./Icon"
 import { findCountryLocation } from "@experience/lib/earthMaps"
 import { findStateLocation, suggestPlaces } from "@experience/lib/regions"
-import { useRegion } from "@experience/lib/region"
+
 import { useApi } from "@experience/lib/profile"
-import { usePlayer } from "@experience/lib/player"
-import { itemFromTrack, itemFromVideo, playItem } from "@experience/lib/library"
+import { useRegion } from "@experience/lib/region"
+import { songPath } from "@experience/lib/slot"
 
 export default function GlobeSearch({ onLocate }) {
   const api = useApi()
   const { setRegion } = useRegion()
-  const player = usePlayer()
   const navigate = useNavigate()
   const [query, setQuery] = useState("")
   const [open, setOpen] = useState(false)
@@ -43,8 +42,9 @@ export default function GlobeSearch({ onLocate }) {
     setQuery(p.state || p.country)
     setOpen(false)
   }
-  const play = (item) => { playItem(player, item); setOpen(false) }
-  const songs = [...(music?.releases || []).slice(0, 2).map(itemFromTrack), ...(music?.songs || []).slice(0, 4).map(itemFromVideo)]
+  const go = (path) => { setOpen(false); navigate(path) }
+  const songs = [...(music?.releases || []).slice(0, 2).map((t) => ({ title: t.title, artist: t.artist_name, track_id: t.id })), ...(music?.songs || []).slice(0, 4).map(s => s.video_id ? { title:s.title, artist:s.channel } : s)]
+  const artists = (music?.artists || []).slice(0, 2)
 
   return (
     <div className="globe-search-wrap" ref={box}>
@@ -63,13 +63,20 @@ export default function GlobeSearch({ onLocate }) {
             </button>
           ))}
           <p className="gs-label">Songs &amp; artists</p>
-          {(music?.artists || []).slice(0, 3).map(a => <button className="gs-row" type="button" key={a.artist_id} onClick={() => navigate(`/artists/${a.artist_id}`)}>{a.name}</button>)}
-          {!music ? <p className="gs-muted">Searching…</p> : songs.length === 0 ? <p className="gs-muted">No songs found.</p> : songs.map((it) => (
-            <button key={`${it.kind}-${it.ref_id}`} type="button" className="gs-row" onClick={() => play(it)} data-testid="globe-search-song">
-              {it.artwork ? <img src={it.artwork} alt="" /> : <span className="gs-dot tone-orange" />}
-              <span><strong>{it.title}</strong><em>{it.artist}</em></span>
-            </button>
-          ))}
+          {!music ? <p className="gs-muted">Searching…</p> : !artists.length && songs.length === 0 ? <p className="gs-muted">No songs found.</p> : <>
+            {artists.map((a) => (
+              <button key={a.name} type="button" className="gs-row" onClick={() => go(a.artist_id ? "/artists/"+a.artist_id : `/artist?name=${encodeURIComponent(a.name)}`)} data-testid="globe-search-artist">
+                {a.picture ? <img src={a.picture} alt="" className="round" /> : <span className="gs-dot tone-purple" />}
+                <span><strong>{a.name}</strong><em>Artist</em></span>
+              </button>
+            ))}
+            {songs.map((s, i) => (
+              <button key={`${s.artist}-${s.title}-${i}`} type="button" className="gs-row" onClick={() => go(songPath(s))} data-testid="globe-search-song">
+                {s.cover ? <img src={s.cover} alt="" /> : <span className="gs-dot tone-orange" />}
+                <span><strong>{s.title}</strong><em>{s.artist}</em></span>
+              </button>
+            ))}
+          </>}
           <button type="button" className="gs-all" onClick={() => navigate(`/search?q=${encodeURIComponent(q)}`)} data-testid="globe-search-see-all">
             See all results for “{q}”
           </button>

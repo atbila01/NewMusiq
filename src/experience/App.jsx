@@ -15,8 +15,10 @@ const ProfileScreen = lazy(() => import("@experience/components/screens/ProfileS
 const StudioScreen = lazy(() => import("@experience/components/screens/StudioScreen"))
 const UploadScreen = lazy(() => import("@experience/components/screens/UploadScreen"))
 const SettingsScreen = lazy(() => import("@experience/components/screens/SettingsScreen"))
-const AdminScreen = lazy(() => import("@experience/components/screens/AdminScreen"))
-const ContactScreen = lazy(() => import("@experience/components/screens/ContactScreen"))
+
+
+import SongPage from "@experience/components/screens/SongPage"
+import { ArtistPage, PlaylistPage } from "@experience/components/screens/MusicPages"
 import { ProfileProvider, useProfile } from "@experience/lib/profile"
 import { ArtistAccessPage } from "../components/pages/ArtistAccessPage"
 import PasswordReset from "./components/PasswordReset"
@@ -68,8 +70,8 @@ function Home() {
   return <PlayerScreen />
 }
 
-const SCREENS = [["messages", MessagesScreen], ["artists/:artistId", ArtistScreen], ["artist-access", ArtistAccessScreen], ["search", SearchScreen], ["profile", ProfileScreen], ["studio", StudioScreen], ["studio/upload", UploadScreen],
-  ["settings", SettingsScreen], ["admin", AdminScreen], ["contact", ContactScreen]]
+const SCREENS = [["artists/:artistId", ArtistScreen], ["artist-access", ArtistAccessScreen], ["search", SearchScreen], ["profile", ProfileScreen], ["studio", StudioScreen], ["studio/upload", UploadScreen],
+  ["settings", SettingsScreen], ["messages", MessagesScreen], ["song", SongPage], ["artist", ArtistPage], ["playlist/:id", PlaylistPage]]
 
 function ArtistAccessScreen() {
  const navigate=useNavigate();

@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import Screen from "./Screen"
+import { StudioSide } from "./StudioScreen"
 import { useApi, useProfile } from "@experience/lib/profile"
 import { findCountryLocation } from "@experience/lib/earthMaps"
 import { findStateLocation } from "@experience/lib/regions"
@@ -27,7 +28,7 @@ export default function UploadScreen() {
   const [busy, setBusy] = useState(false)
   const set = (k) => (e) => setF((v) => ({ ...v, [k]: e.target.value }))
 
-  if ((profile?.plan_level || 0) < 3) return <Screen kicker="Artist Studio" title="Upload" testId="upload-screen"><p className="rp-muted">Uploading needs the Artist plan.</p></Screen>
+  if ((profile?.plan_level || 0) < 3) return <Screen title="Artist Studio" testId="upload-screen" tone="teal-deep"><p className="rp-muted">Uploading needs the Artist plan.</p></Screen>
 
   async function submit(e) {
     e.preventDefault()
@@ -50,7 +51,7 @@ export default function UploadScreen() {
   }
 
   return (
-    <Screen kicker="Artist Studio" title="Upload a song" testId="upload-screen"
+    <Screen title="Artist Studio" side={<StudioSide />} tone="teal-deep" testId="upload-screen"
       actions={<button type="button" className="ghost-btn" onClick={() => navigate("/studio")} data-testid="upload-back">Back to Studio</button>}>
       <form className="screen-form upload-form" onSubmit={submit} data-testid="upload-form">
         <div className="upload-files">

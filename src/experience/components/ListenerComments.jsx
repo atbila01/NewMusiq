@@ -4,7 +4,7 @@ import { initials, useApi, useProfile } from "@experience/lib/profile"
 
 const dateFmt = new Intl.DateTimeFormat("en", { month: "short", day: "numeric" })
 
-export default function ListenerComments() {
+export default function ListenerComments({ songKey, songTitle = "" }) {
   const { profile } = useProfile()
   if ((profile?.plan_level || 0) < 2) {
     return (
@@ -15,15 +15,16 @@ export default function ListenerComments() {
             <h2>Comments</h2>
           </div>
         </div>
-        <UpgradeCard plan="Pro Listener" testId="comments-upgrade" title="Join the conversation"
-          text="Pro Listener ($9.99/mo) unlocks the commentary service: talk with other listeners and artists and comment on the music you hear." />
+        <UpgradeCard plan="Listener" testId="comments-upgrade" title="Join the conversation"
+          text="The Listener plan includes comments and replies." />
       </section>
     )
   }
-  return <CommentsRoom />
+  if (!songKey) return <p className="pane-muted">Loading comments…</p>
+  return <CommentsRoom key={songKey} songKey={songKey} songTitle={songTitle} />
 }
 
-function CommentsRoom() {
+function CommentsRoom({ songKey, songTitle }) {
   const api = useApi()
   const [comments, setComments] = useState([])
   const [feedback, setFeedback] = useState("")
@@ -32,8 +33,8 @@ function CommentsRoom() {
   const [replyTo, setReplyTo] = useState(null)
 
   useEffect(() => {
-    api("/comments").then((r) => r.json()).then(setComments).catch(() => {})
-  }, [api])
+    api(`/comments?song=${encodeURIComponent(songKey)}`).then((r) => r.json()).then(setComments).catch(() => {})
+  }, [api, songKey])
 
   async function submit(e) {
     e.preventDefault()
@@ -42,7 +43,7 @@ function CommentsRoom() {
     setSending(true)
     try {
       const res = await api("/comments", {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message, parent_id: replyTo?.id }),
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message, parent_id: replyTo?.id, song_key: songKey, song_title: songTitle }),
       })
       const comment = await res.json()
       setComments((c) => [comment, ...c])

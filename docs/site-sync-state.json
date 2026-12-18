@@ -22,8 +22,8 @@
     {
       "repository": "MaknCheese04/NewMusiqMLM",
       "branch": "Emergent",
-      "last_reviewed_commit": "2e7ddce16788e759b3fc701a20d38f9448e2767b",
-      "review": "Adapted all relevant upstream interface features through 2e7ddce, including complete multicolored flat globe, manual rotation, direct region selection, dedicated songs overlay and private member avatars. Supersedes prior night-Earth and place-confirmation preference per explicit user request. Existing accounts/billing and serverless weekly service retained. Complete globe release 63c7263 verified Ready/Current with signed-in checks. No Rocketeers font file supplied upstream."
+      "last_reviewed_commit": "cddd09181517e38c9c97c4afc8d771ae3b089f38",
+      "review": "Adapted panel navigation, settings, messages, song, playlist and artist views. Supabase private ratings, existing library and per-song comments retained in place of MongoDB. External listening search links only. No new preview, cover, fan-count or aggregate rating service."
     }
   ],
   "rule": "Advance source revisions only after inspecting their diff. Documentation and cursor-only changes do not require another app deployment."

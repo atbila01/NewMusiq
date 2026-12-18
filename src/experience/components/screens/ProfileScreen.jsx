@@ -1,23 +1,11 @@
 import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import Screen from "./Screen"
-import SongItem from "../SongItem"
-import { Avatar } from "../Sidebar"
-import { useApi, useProfile } from "@experience/lib/profile"
-import { keyOf, useLibrary } from "@experience/lib/library"
+import { PlaylistCover } from "./MusicPages"
+import { useApi } from "@experience/lib/profile"
+import { useLibrary } from "@experience/lib/library"
 
-function PlaylistArt({ p }) {
-  const api = useApi()
-  const [url, setUrl] = useState("")
-  useEffect(() => {
-    if (!p.has_cover) return
-    let made = ""
-    api(`/me/playlists/${p.id}/cover`).then((r) => r.blob()).then((b) => { made = URL.createObjectURL(b); setUrl(made) }).catch(() => {})
-    return () => made && URL.revokeObjectURL(made)
-  }, [api, p.id, p.has_cover])
-  const img = url || p.items?.[0]?.artwork
-  return <span className="playlist-art">{img ? <img src={img} alt="" /> : "♪"}</span>
-}
+const first = (items) => items?.[0] && { title: items[0].title, artist: items[0].artist, cover: items[0].artwork }
 
 function CreatePlaylistModal({ onClose }) {
   const lib = useLibrary()
@@ -51,89 +39,53 @@ function CreatePlaylistModal({ onClose }) {
   )
 }
 
-function Playlists() {
+function SideList({ onNew }) {
   const lib = useLibrary()
-  const [modal, setModal] = useState(false)
-  const [open, setOpen] = useState(null)
+  const navigate = useNavigate()
+  const rows = [{ id: "liked", name: "Liked Songs", items: lib.likes }, ...lib.playlists]
   return (
-    <section className="screen-section" data-testid="profile-playlists">
-      <div className="section-head">
-        <h2>Your playlists</h2>
-        <button type="button" className="add-round" aria-label="Create playlist" onClick={() => setModal(true)} data-testid="playlist-add-button">+</button>
-      </div>
-      {modal && <CreatePlaylistModal onClose={() => setModal(false)} />}
-      <div className="playlist-grid">
-        <button type="button" className={`playlist-card ${open === "liked" ? "open" : ""}`} data-testid="playlist-liked"
-          onClick={() => setOpen(open === "liked" ? null : "liked")}>
-          <span className="playlist-art liked-art">♥</span>
-          <strong>Liked Songs</strong><em>{lib.likes.length} songs</em>
+    <div className="side-list" data-testid="profile-side-playlists">
+      <div className="loc-section-head"><h3>Playlists</h3>
+        <button type="button" className="loc-all" onClick={onNew} data-testid="playlist-add-button">+ New</button></div>
+      {rows.map((p) => (
+        <button key={p.id} type="button" className="side-row" onClick={() => navigate(`/playlist/${p.id}`)} data-testid={`side-playlist-${p.id}`}>
+          <PlaylistCover playlist={p.id === "liked" ? null : p} fallbackSong={first(p.items)} className="side-row-art" />
+          <span><strong>{p.name}</strong><em>{p.items.length} songs</em></span>
         </button>
-        {lib.playlists.map((p) => (
-          <button key={p.id} type="button" className={`playlist-card ${open === p.id ? "open" : ""}`} data-testid={`playlist-${p.id}`}
-            onClick={() => setOpen(open === p.id ? null : p.id)}>
-            <PlaylistArt p={p} />
-            <strong>{p.name}</strong><em>{p.items.length} songs</em>
-          </button>
-        ))}
-      </div>
-      {open === "liked" && (
-        <div className="playlist-detail" data-testid="playlist-detail">
-          <div className="playlist-detail-head"><h3>Liked Songs</h3></div>
-          {lib.likes.length ? <div className="song-list">{lib.likes.map((l) => <SongItem key={l.key} item={l} />)}</div>
-            : <p className="rp-muted">Tap the heart on any song to save it here.</p>}
-        </div>
-      )}
-      {lib.playlists.filter((p) => p.id === open).map((p) => (
-        <div key={p.id} className="playlist-detail" data-testid="playlist-detail">
-          <div className="playlist-detail-head">
-            <h3>{p.name}</h3>
-            <button type="button" className="ghost-btn" onClick={() => { lib.deletePlaylist(p.id); setOpen(null) }} data-testid="playlist-delete">Delete playlist</button>
-          </div>
-          {p.items.length ? <div className="song-list">{p.items.map((it) => (
-            <SongItem key={keyOf(it)} item={it} extra={<button type="button" className="ghost-btn small" onClick={() => lib.removeFromPlaylist(p.id, it)}>Remove</button>} />
-          ))}</div> : <p className="rp-muted">Add songs with the + button on any song.</p>}
-        </div>
       ))}
-    </section>
+    </div>
   )
 }
 
 export default function ProfileScreen() {
   const api = useApi()
   const navigate = useNavigate()
-  const { profile } = useProfile()
   const lib = useLibrary()
   const [visits, setVisits] = useState([])
-  const [comments, setComments] = useState([])
-
-  useEffect(() => {
-    api("/me/visits").then((r) => r.json()).then((d) => Array.isArray(d) && setVisits(d)).catch(() => {})
-    api("/me/comments").then((r) => r.json()).then((d) => Array.isArray(d) && setComments(d)).catch(() => {})
-  }, [api])
+  const [modal, setModal] = useState(false)
+  useEffect(() => { api("/me/visits").then((r) => r.json()).then((d) => Array.isArray(d) && setVisits(d)).catch(() => {}) }, [api])
+  const cards = [{ id: "liked", name: "Liked Songs", items: lib.likes }, ...lib.playlists]
 
   return (
-    <Screen kicker="Your library" title={profile?.username || "Profile"} testId="profile-screen"
-      actions={<div className="profile-head-meta"><Avatar className="profile-avatar big" /><span>{profile?.plan_name || "No plan"}</span></div>}>
-      <button type="button" className="ghost-btn" onClick={() => navigate("/search")}>Search songs, artists or lyrics</button>
-      <Playlists />
-      <section className="screen-section" data-testid="profile-places">
-        <h2>Most visited places</h2>
-        {visits.length ? <div className="rp-chips">{visits.map((v) => (
-          <button key={v.country + v.state} type="button" className="rp-chip" data-testid="profile-place"
-            onClick={() => navigate("/", { state: { focus: v } })}>{v.state || v.country}<span>{v.count}</span></button>
-        ))}</div> : <p className="rp-muted">Click places on the globe to explore their music.</p>}
-      </section>
-      <section className="screen-section" data-testid="profile-comments">
-        <h2>Your comments</h2>
-        {comments.length ? comments.map((c) => (
-          <button key={c.id} type="button" className="comment-link" data-testid="profile-comment"
-            onClick={() => navigate("/", { state: c.region ? { focus: c.region } : { openPlayer: true } })}>
-            <strong>{c.region ? (c.region.state || c.region.country) : "Golden Moon · Maya Sol"}</strong>
-            <span>{c.message}</span>
-            <em>{c.status === "approved" ? "Visible to everyone" : c.status === "hidden" ? "Hidden by moderators" : "Awaiting review"}</em>
+    <Screen title="My Profile" testId="profile-screen" tone="purple" side={<SideList onNew={() => setModal(true)} />}>
+      {modal && <CreatePlaylistModal onClose={() => setModal(false)} />}
+      <h2 className="pane-h yellow">Your Playlists</h2>
+      <div className="card-grid" data-testid="profile-playlists">
+        {cards.map((p) => (
+          <button key={p.id} type="button" className="card-tile" onClick={() => navigate(`/playlist/${p.id}`)} data-testid={`playlist-${p.id}`}>
+            <PlaylistCover playlist={p.id === "liked" ? null : p} fallbackSong={first(p.items)} className="card-art" />
+            <strong>{p.name}</strong><em>{p.items.length} songs</em>
           </button>
-        )) : <p className="rp-muted">Comments you leave will show up here.</p>}
-      </section>
+        ))}
+        <button type="button" className="card-tile add" onClick={() => setModal(true)} data-testid="playlist-add-card">
+          <span className="card-art add-art">+</span><strong>New playlist</strong>
+        </button>
+      </div>
+      <h2 className="pane-h yellow">Most Visited Places</h2>
+      {visits.length ? <div className="rp-chips" data-testid="profile-places">{visits.map((v) => (
+        <button key={v.country + v.state} type="button" className="rp-chip" data-testid="profile-place"
+          onClick={() => navigate("/", { state: { focus: v } })}>{v.state || v.country}<span>{v.count}</span></button>
+      ))}</div> : <p className="pane-muted">Tap places on the globe to explore their music.</p>}
     </Screen>
   )
 }

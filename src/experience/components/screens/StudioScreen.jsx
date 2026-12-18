@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from "react"
-import { useNavigate } from "react-router-dom"
+import { NavLink, useNavigate } from "react-router-dom"
 import Screen from "./Screen"
 import Icon from "../Icon"
 import UpgradeCard from "../UpgradeCard"
 import { Cover } from "../TrackList"
 import { useApi, useProfile } from "@experience/lib/profile"
-import { usePlayer } from "@experience/lib/player"
+import { songPath } from "@experience/lib/slot"
 
 function LineChart({ series }) {
   const W = 640, H = 200, P = 28
@@ -79,10 +79,18 @@ function Shelf({ title, items, testId, onPlay }) {
   )
 }
 
+export function StudioSide() {
+  return (
+    <nav className="side-menu" aria-label="Studio">
+      <NavLink to="/studio" end data-testid="studio-tab-overview">Overview</NavLink>
+      <NavLink to="/studio/upload" data-testid="studio-tab-upload">Upload a song</NavLink>
+    </nav>
+  )
+}
+
 export default function StudioScreen() {
   const api = useApi()
   const navigate = useNavigate()
-  const player = usePlayer()
   const { profile } = useProfile()
   const [tracks, setTracks] = useState([])
   const isArtist = (profile?.plan_level || 0) >= 3
@@ -97,17 +105,17 @@ export default function StudioScreen() {
   const singles = tracks.filter((t) => t.release_type !== "album").map((t) => ({ key: t.id, title: t.title, sub: t.featured ? `feat. ${t.featured}` : t.location, track: t }))
 
   if (!isArtist) return (
-    <Screen kicker="For creators" title="Artist Studio" testId="studio-screen">
+    <Screen title="Artist Studio" testId="studio-screen" tone="teal-deep">
       <UpgradeCard plan="Artist" testId="studio-upgrade" title="Upload and publish your own music"
-        text="The Artist plan ($10.00/mo) lets you upload verified releases and see your listener analytics." />
+        text="The Artist plan lets you upload verified releases and see your listener analytics." />
     </Screen>
   )
   return (
-    <Screen kicker="For creators" title="Artist Studio" testId="studio-screen">
+    <Screen title="Artist Studio" testId="studio-screen" side={<StudioSide />} tone="teal-deep">
       <button type="button" className="ghost-btn" onClick={()=>navigate("/artist-access")}>Verify artist ownership</button>
       <Analytics />
-      <Shelf title="Albums" items={albums} testId="studio-albums" onPlay={(t) => player.play(t)} />
-      <Shelf title="Singles" items={singles} testId="studio-singles" onPlay={(t) => player.play(t)} />
+      <Shelf title="Albums" items={albums} testId="studio-albums" onPlay={(t) => navigate(songPath({ title: t.title, artist: t.artist_name, track_id: t.id }))} />
+      <Shelf title="Singles" items={singles} testId="studio-singles" onPlay={(t) => navigate(songPath({ title: t.title, artist: t.artist_name, track_id: t.id }))} />
       <button type="button" className="upload-fab" onClick={() => navigate("/studio/upload")} data-testid="studio-upload-fab">
         <Icon name="plus" />Upload
       </button>
